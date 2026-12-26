@@ -30,7 +30,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: KyZer-YouBe-Android-arm64-beta
+          name: KyZer-YouBe-Android-v2.2.2
           path: app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
           if-no-files-found: error
           retention-days: 30
@@ -43,23 +43,25 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: KyZer-YouBe-Android-arm64-beta
+          name: KyZer-YouBe-Android-v2.2.2
           path: release-assets
       - name: Rename APK asset
         run: mv release-assets/app-arm64-v8a-debug.apk release-assets/KyZer-YouBe-Android.apk
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.2.1
+          tag_name: v2.2.2
           target_commitish: main
-          name: KyZer YouBe Android v2.2.1
+          name: KyZer YouBe Android v2.2.2
           prerelease: false
           make_latest: true
           overwrite_files: true
           generate_release_notes: true
           fail_on_unmatched_files: true
           body: |
-            Android beta build for testing.
+            Android v2.2.2 adds the KyZer Gems promo dialog with copy-code and shop redemption actions.
+
+            Open the promo from the app header, copy YouBe-5641, then sign in to your KyZer account on the Gems Shop page and redeem it for 350 Gems.
 
             **New:** Adds a WhatsApp Status tab that reads the WhatsApp .Statuses folder after the user grants access to the WhatsApp Media folder, and saves selected images/videos to the gallery. The Other DL yt-dlp tab and existing YouTube workflow are also included.
 

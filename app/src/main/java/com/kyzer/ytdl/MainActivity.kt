@@ -51,6 +51,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -104,6 +105,9 @@ private val cCard2 = Color(0xFF242431)
 private val cAccent = Color(0xFFFF3D4A)
 private val cText = Color(0xFFF4F4F7)
 private val cSub = Color(0xFF9C9CAB)
+private const val PROMO_CODE = "YouBe-5641"
+private const val PROMO_GEMS = 350
+private const val PROMO_SHOP_URL = "https://kyzerhadoc.netlify.app/shop.html"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -180,6 +184,7 @@ fun App(shared: String?) {
     var history by remember { mutableStateOf(HistoryStore.load(appCtx)) }
     var settings by remember { mutableStateOf(SettingsStore.load(appCtx)) }
     var showSettings by remember { mutableStateOf(false) }
+    var showPromo by remember { mutableStateOf(false) }
     var crash by remember {
         mutableStateOf(File(appCtx.filesDir, "crash.txt").takeIf { it.exists() }?.readText())
     }
@@ -414,7 +419,68 @@ fun App(shared: String?) {
 
     Surface(color = cBg, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
-            Header(showSettings) { showSettings = !showSettings }
+            Header(
+                inSettings = showSettings,
+                onSettings = { showSettings = !showSettings },
+                onPromo = { showPromo = true }
+            )
+            if (showPromo) {
+                AlertDialog(
+                    onDismissRequest = { showPromo = false },
+                    title = {
+                        Text("💎  KyZer YouBe Promo", color = cText, fontWeight = FontWeight.ExtraBold)
+                    },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(
+                                "Sign in to your KyZer account on the Gems Shop page, then redeem this code.",
+                                color = cSub
+                            )
+                            Box(
+                                Modifier.fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(cCard2)
+                                    .padding(14.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    PROMO_CODE, color = Color(0xFFFFE5A3),
+                                    fontSize = 20.sp, fontWeight = FontWeight.Black
+                                )
+                            }
+                            Text(
+                                "🎁  $PROMO_GEMS Gems",
+                                color = Color(0xFF73D69B),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            clipboard.setText(AnnotatedString(PROMO_CODE))
+                            Toast.makeText(ctx, "Promo code copied", Toast.LENGTH_SHORT).show()
+                        }) {
+                            Text("Copy Code", color = cAccent, fontWeight = FontWeight.Bold)
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = {
+                            showPromo = false
+                            runCatching {
+                                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PROMO_SHOP_URL)))
+                            }.onFailure {
+                                Toast.makeText(ctx, "Could not open the Gems Shop page", Toast.LENGTH_LONG).show()
+                            }
+                        }) {
+                            Text("Redeem Gems", color = cAccent, fontWeight = FontWeight.Bold)
+                        }
+                    },
+                    containerColor = cCard,
+                    titleContentColor = cText,
+                    textContentColor = cSub
+                )
+            }
             crash?.let {
                 CrashCard(
                     it,
@@ -638,7 +704,7 @@ private fun WhatsAppStatusScreen(
 
 // ------------------------------------------------------------ small pieces
 @Composable
-private fun Header(inSettings: Boolean, onSettings: () -> Unit) {
+private fun Header(inSettings: Boolean, onSettings: () -> Unit, onPromo: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -658,6 +724,13 @@ private fun Header(inSettings: Boolean, onSettings: () -> Unit) {
                 color = cSub, fontSize = 12.sp
             )
         }
+        Box(
+            Modifier.size(42.dp).clip(CircleShape)
+                .background(cCard2)
+                .clickable(onClick = onPromo),
+            contentAlignment = Alignment.Center
+        ) { Text("💎", color = Color.White, fontSize = 19.sp) }
+        Spacer(Modifier.width(8.dp))
         Box(
             Modifier.size(42.dp).clip(CircleShape)
                 .background(if (inSettings) cAccent else cCard)
